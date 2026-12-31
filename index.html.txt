@@ -1,0 +1,987 @@
+!-- ... existing code ... --
+            div class=flex items-center gap-2 smgap-3
+                !-- Hiển thị thông tin tài khoản người dùng --
+                div id=user-profile-bar class=hidden items-center gap-2.5 bg-slate-10090 border border-slate-200 pl-2.5 pr-1.5 py-1 rounded-xl
+                    div class=flex items-center gap-2
+                        div id=user-avatar class=w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-white text-xs font-bold flex items-center justify-center shadow-smUdiv
+                        div class=hidden mdflex flex-col leading-tight
+                            span id=user-display-name class=text-xs font-semibold text-slate-800 max-w-[130px] truncateNgười dùngspan
+                            span id=cloud-sync-badge class=text-[10px] text-emerald-600 font-medium flex items-center gap-1
+                                span class=w-1.5 h-1.5 rounded-full bg-emerald-500span Đã đồng bộ
+                            span
+                        div
+                    div
+                    button onclick=window.handleSignOut() title=Đăng xuất class=p-1.5 rounded-lg text-slate-500 hovertext-rose-600 hoverbg-rose-50 transition-colors cursor-pointer
+                        i data-lucide=log-out class=w-4 h-4i
+                    button
+                div
+
+                button onclick=openAiScheduleModal() class=inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-violet-50 hoverbg-violet-100 text-violet-700 font-medium text-sm border border-violet-200 transition-all cursor-pointer
+                    i data-lucide=sparkles class=w-4 h-4i
+                    span class=hidden sminlineAI Gợi ý lịch trìnhspan
+                    span class=smhiddenLịch AIspan
+                button
+                button onclick=openTaskModal() class=inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hoverbg-indigo-700 text-white font-medium text-sm shadow-sm shadow-indigo-200 transition-all cursor-pointer
+                    i data-lucide=plus class=w-4 h-4i
+                    span class=hidden sminlineThêm công việcspan
+                    span class=smhiddenThêmspan
+                button
+            div
+        div
+    header
+
+    !-- MÀN HÌNH ĐĂNG NHẬP  ĐĂNG KÝ (AUTH OVERLAY) --
+    div id=auth-screen class=fixed inset-0 z-50 bg-slate-90060 backdrop-blur-md flex items-center justify-center p-4
+        div class=bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden fade-in border border-slate-100
+            div class=p-6 smp-8 bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 text-white text-center
+                div class=w-14 h-14 mx-auto rounded-2xl bg-white15 backdrop-blur-sm flex items-center justify-center mb-3 shadow-inner
+                    i data-lucide=layout-dashboard class=w-7 h-7 text-whitei
+                div
+                h2 class=text-2xl font-extrabold tracking-tightTaskFlow AIh2
+                p class=text-indigo-100 text-xs smtext-sm mt-1Không gian làm việc đám mây riêng biệt cho từng tài khoảnp
+            div
+
+            div class=p-6 smp-7 space-y-5
+                !-- Chuyển đổi tab Đăng nhập  Đăng ký --
+                div class=grid grid-cols-2 p-1 bg-slate-100 rounded-xl
+                    button id=auth-tab-login type=button onclick=window.switchAuthTab('login') class=py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition-all cursor-pointerĐăng nhậpbutton
+                    button id=auth-tab-register type=button onclick=window.switchAuthTab('register') class=py-2 rounded-lg text-sm font-semibold text-slate-500 hovertext-slate-800 transition-all cursor-pointerĐăng ký mớibutton
+                div
+
+                form id=auth-form onsubmit=window.handleAuthSubmit(event) class=space-y-3.5
+                    div id=auth-name-group class=hidden
+                        label class=block text-xs font-semibold text-slate-600 mb-1Tên hiển thịlabel
+                        input id=auth-name type=text placeholder=VD Nguyễn Minh Anh class=w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focusoutline-none focusring-2 focusring-indigo-50030 focusborder-indigo-500
+                    div
+
+                    div
+                        label class=block text-xs font-semibold text-slate-600 mb-1Emaillabel
+                        input id=auth-email type=email required placeholder=ban@example.com class=w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focusoutline-none focusring-2 focusring-indigo-50030 focusborder-indigo-500
+                    div
+
+                    div
+                        label class=block text-xs font-semibold text-slate-600 mb-1Mật khẩulabel
+                        input id=auth-password type=password required minlength=6 placeholder=Ít nhất 6 ký tự class=w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focusoutline-none focusring-2 focusring-indigo-50030 focusborder-indigo-500
+                    div
+
+                    p id=auth-error class=hidden text-xs text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 font-mediump
+
+                    button id=auth-submit-btn type=submit class=w-full py-2.5 rounded-xl bg-indigo-600 hoverbg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition-all cursor-pointer flex items-center justify-center gap-2
+                        spanĐăng nhập vào không gian riêngspan
+                    button
+                form
+
+                div class=relative flex py-1 items-center
+                    div class=flex-grow border-t border-slate-200div
+                    span class=flex-shrink mx-3 text-[11px] font-medium text-slate-400 uppercaseHoặcspan
+                    div class=flex-grow border-t border-slate-200div
+                div
+
+                button id=auth-guest-btn type=button onclick=window.handleGuestLogin() class=w-full py-2.5 rounded-xl bg-slate-100 hoverbg-slate-200 text-slate-700 font-semibold text-sm transition-all cursor-pointer flex items-center justify-center gap-2
+                    i data-lucide=user-check class=w-4 h-4 text-slate-500i
+                    spanDùng nhanh (Tài khoản Khách đám mây)span
+                button
+            div
+        div
+    div
+
+    !-- Nội dung chính --
+!-- ... existing code ... --
+    script type=module
+        import { initializeApp } from httpswww.gstatic.comfirebasejs11.6.1firebase-app.js;
+        import {
+            getAuth,
+            onAuthStateChanged,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signInAnonymously,
+            signInWithCustomToken,
+            signOut
+        } from httpswww.gstatic.comfirebasejs11.6.1firebase-auth.js;
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot
+        } from httpswww.gstatic.comfirebasejs11.6.1firebase-firestore.js;
+
+         Khởi tạo Firebase từ cấu hình môi trường
+        const appId = typeof __app_id !== 'undefined'  __app_id  'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'  JSON.parse(__firebase_config)  {};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let authMode = 'login';
+        let unsubscribeTasks = null;
+        let unsubscribeSchedule = null;
+
+         ==========================================
+         CẤU HÌNH MÀU SẮC & DỮ LIỆU MẪU
+         ==========================================
+        const CATEGORY_STYLES = {
+            indigo { label 'Công việc', bg 'bg-indigo-50', text 'text-indigo-700', border 'border-indigo-200', bar 'bg-indigo-500', barLight 'bg-indigo-100', dot 'bg-indigo-500' },
+            emerald { label 'Học tập', bg 'bg-emerald-50', text 'text-emerald-700', border 'border-emerald-200', bar 'bg-emerald-500', barLight 'bg-emerald-100', dot 'bg-emerald-500' },
+            amber { label 'Cá nhân', bg 'bg-amber-50', text 'text-amber-700', border 'border-amber-200', bar 'bg-amber-500', barLight 'bg-amber-100', dot 'bg-amber-500' },
+            rose { label 'Khẩn cấp', bg 'bg-rose-50', text 'text-rose-700', border 'border-rose-200', bar 'bg-rose-500', barLight 'bg-rose-100', dot 'bg-rose-500' },
+            sky { label 'Sáng tạo', bg 'bg-sky-50', text 'text-sky-700', border 'border-sky-200', bar 'bg-sky-500', barLight 'bg-sky-100', dot 'bg-sky-500' }
+        };
+
+        const PRIORITY_STYLES = {
+            high { label 'Cao', class 'bg-rose-100 text-rose-700' },
+            medium { label 'Trung bình', class 'bg-amber-100 text-amber-700' },
+            low { label 'Thấp', class 'bg-slate-100 text-slate-600' }
+        };
+
+        function formatDateOffset(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr) return '';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}${m}`;
+        }
+
+        const DEFAULT_TASKS = [
+            {
+                id 'task-1',
+                title 'Hoàn thiện báo cáo tổng kết quý IV',
+                startDate formatDateOffset(-1),
+                endDate formatDateOffset(3),
+                priority 'high',
+                category 'indigo',
+                subtasks [
+                    { id 's-1', title 'Thu thập số liệu doanh thu các phòng ban', done true },
+                    { id 's-2', title 'Vẽ biểu đồ so sánh tăng trưởng', done true },
+                    { id 's-3', title 'Viết nhận xét và đề xuất quý tới', done false },
+                    { id 's-4', title 'Thiết kế slide thuyết trình', done false }
+                ]
+            },
+            {
+                id 'task-2',
+                title 'Ôn tập tiếng Anh giao tiếp công sở',
+                startDate formatDateOffset(0),
+                endDate formatDateOffset(6),
+                priority 'medium',
+                category 'emerald',
+                subtasks [
+                    { id 's-5', title 'Học 20 từ vựng chủ đề Meeting', done true },
+                    { id 's-6', title 'Luyện nghe podcast 30 phút', done false },
+                    { id 's-7', title 'Thực hành viết email phản hồi khách hàng', done false }
+                ]
+            },
+            {
+                id 'task-3',
+                title 'Sửa lỗi giao diện trang chủ khách hàng',
+                startDate formatDateOffset(-2),
+                endDate formatDateOffset(1),
+                priority 'high',
+                category 'rose',
+                subtasks [
+                    { id 's-11', title 'Kiểm tra responsive trên điện thoại', done true },
+                    { id 's-12', title 'Tối ưu tốc độ tải hình ảnh', done false }
+                ]
+            }
+        ];
+
+         Trạng thái ứng dụng
+        let tasks = [];
+        let savedAiSchedule = null;
+        let currentView = 'list';
+        let modalSubtasks = [];
+        let currentAiSuggestions = [];
+
+         ==========================================
+         QUẢN LÝ ĐĂNG NHẬP  ĐĂNG KÝ (FIREBASE AUTH)
+         ==========================================
+        window.switchAuthTab = function(mode) {
+            authMode = mode;
+            const tabLogin = document.getElementById('auth-tab-login');
+            const tabReg = document.getElementById('auth-tab-register');
+            const nameGroup = document.getElementById('auth-name-group');
+            const submitBtn = document.getElementById('auth-submit-btn');
+            document.getElementById('auth-error').classList.add('hidden');
+
+            if (mode === 'login') {
+                tabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer';
+                tabReg.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 hovertext-slate-800 transition-all cursor-pointer';
+                nameGroup.classList.add('hidden');
+                submitBtn.innerHTML = 'spanĐăng nhập vào không gian riêngspan';
+            } else {
+                tabReg.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition-all cursor-pointer';
+                tabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-slate-500 hovertext-slate-800 transition-all cursor-pointer';
+                nameGroup.classList.remove('hidden');
+                submitBtn.innerHTML = 'spanTạo tài khoản mớispan';
+            }
+        };
+
+        window.handleAuthSubmit = async function(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const displayName = document.getElementById('auth-name').value.trim();
+            const errEl = document.getElementById('auth-error');
+            const btn = document.getElementById('auth-submit-btn');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.innerHTML = `span class=spinnerspanspanĐang xác thực...span`;
+
+            try {
+                if (authMode === 'login') {
+                    await signInWithEmailAndPassword(auth, email, password);
+                } else {
+                    const cred = await createUserWithEmailAndPassword(auth, email, password);
+                    if (displayName) {
+                        await updateProfile(cred.user, { displayName });
+                    }
+                }
+                showToast('Đăng nhập thành công!');
+            } catch (err) {
+                errEl.classList.remove('hidden');
+                if (err.code === 'authinvalid-credential'  err.code === 'authwrong-password') {
+                    errEl.innerText = 'Email hoặc mật khẩu không chính xác.';
+                } else if (err.code === 'authemail-already-in-use') {
+                    errEl.innerText = 'Email này đã được đăng ký. Vui lòng chuyển sang tab Đăng nhập.';
+                } else {
+                    errEl.innerText = 'Không thể xác thực ' + err.message;
+                }
+            } finally {
+                btn.disabled = false;
+                window.switchAuthTab(authMode);
+            }
+        };
+
+        window.handleGuestLogin = async function() {
+            const btn = document.getElementById('auth-guest-btn');
+            btn.disabled = true;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                showToast('Đã vào không gian làm việc đám mây!');
+            } catch (err) {
+                showToast('Lỗi đăng nhập khách ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.handleSignOut = async function() {
+            try {
+                if (unsubscribeTasks) unsubscribeTasks();
+                if (unsubscribeSchedule) unsubscribeSchedule();
+                await signOut(auth);
+                tasks = [];
+                savedAiSchedule = null;
+                showToast('Đã đăng xuất an toàn', 'info');
+            } catch (err) {
+                showToast('Lỗi đăng xuất', 'error');
+            }
+        };
+
+         Lắng nghe trạng thái đăng nhập
+        onAuthStateChanged(auth, async (user) = {
+            currentUser = user;
+            const authScreen = document.getElementById('auth-screen');
+            const profileBar = document.getElementById('user-profile-bar');
+
+            if (user) {
+                authScreen.classList.add('hidden');
+                profileBar.classList.remove('hidden');
+                profileBar.classList.add('flex');
+
+                const name = user.displayName  (user.email  user.email.split('@')[0]  'Tài khoản Khách');
+                document.getElementById('user-display-name').innerText = name;
+                document.getElementById('user-avatar').innerText = name.charAt(0).toUpperCase();
+
+                startFirestoreListeners(user.uid);
+            } else {
+                authScreen.classList.remove('hidden');
+                profileBar.classList.add('hidden');
+                profileBar.classList.remove('flex');
+                tasks = [];
+                renderApp();
+            }
+            lucide.createIcons();
+        });
+
+         ==========================================
+         ĐỒNG BỘ DỮ LIỆU ĐÁM MÂY (FIRESTORE)
+         ==========================================
+        function getUserTasksColRef(uid) {
+            return collection(db, 'artifacts', appId, 'users', uid, 'tasks');
+        }
+
+        function getUserScheduleDocRef(uid) {
+            return doc(db, 'artifacts', appId, 'users', uid, 'meta', 'ai_schedule');
+        }
+
+        function startFirestoreListeners(uid) {
+            if (unsubscribeTasks) unsubscribeTasks();
+            if (unsubscribeSchedule) unsubscribeSchedule();
+
+             Lắng nghe danh sách công việc theo thời gian thực
+            unsubscribeTasks = onSnapshot(getUserTasksColRef(uid), async (snapshot) = {
+                if (snapshot.empty) {
+                     Nếu tài khoản mới chưa có dữ liệu, nạp dữ liệu mẫu lên đám mây
+                    for (const dt of DEFAULT_TASKS) {
+                        await setDoc(doc(getUserTasksColRef(uid), dt.id), { ...dt, createdAt Date.now() });
+                    }
+                    return;
+                }
+                const list = [];
+                snapshot.forEach(d = list.push({ id d.id, ...d.data() }));
+                list.sort((a, b) = (b.createdAt  0) - (a.createdAt  0));
+                tasks = list;
+                renderApp();
+            }, (error) = {
+                console.error(Lỗi đồng bộ Firestore, error);
+                showToast('Không thể đồng bộ dữ liệu đám mây', 'error');
+            });
+
+             Lắng nghe lịch trình AI đã lưu của tài khoản
+            unsubscribeSchedule = onSnapshot(getUserScheduleDocRef(uid), (docSnap) = {
+                if (docSnap.exists()) {
+                    savedAiSchedule = docSnap.data().plan  null;
+                } else {
+                    savedAiSchedule = null;
+                }
+            }, (error) = {
+                console.error(Lỗi đọc lịch trình AI, error);
+            });
+        }
+
+        async function saveTaskToCloud(taskObj) {
+            if (!currentUser) return;
+            await setDoc(doc(getUserTasksColRef(currentUser.uid), taskObj.id), {
+                ...taskObj,
+                createdAt taskObj.createdAt  Date.now()
+            });
+        }
+
+        async function deleteTaskFromCloud(taskId) {
+            if (!currentUser) return;
+            await deleteDoc(doc(getUserTasksColRef(currentUser.uid), taskId));
+        }
+
+         Tính phần trăm hoàn thành của 1 công việc
+        function getTaskProgress(task) {
+            if (!task.subtasks  task.subtasks.length === 0) return 0;
+            const doneCount = task.subtasks.filter(s = s.done).length;
+            return Math.round((doneCount  task.subtasks.length)  100);
+        }
+
+         ==========================================
+         THÔNG BÁO TOAST (KHÔNG DÙNG ALERT)
+         ==========================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'error'  'bg-rose-600'  type === 'info'  'bg-indigo-600'  'bg-slate-900';
+            toast.className = `${bgClass} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto fade-in`;
+            toast.innerHTML = `span${message}span`;
+            container.appendChild(toast);
+            setTimeout(() = {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() = toast.remove(), 300);
+            }, 2800);
+        }
+
+         ==========================================
+         GỌI GEMINI API (CÓ EXPONENTIAL BACKOFF)
+         ==========================================
+        async function callGeminiAPI(prompt, isJson = false) {
+            const apiKey = ;  Canvas tự động cung cấp API key khi để trống
+            const apiUrl = `httpsgenerativelanguage.googleapis.comv1betamodelsgemini-3-flash-previewgenerateContentkey=${apiKey}`;
+
+            const payload = {
+                contents [{ parts [{ text prompt }] }],
+                generationConfig isJson  { responseMimeType applicationjson }  {}
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let i = 0; i = delays.length; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method 'POST',
+                        headers { 'Content-Type' 'applicationjson' },
+                        body JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const text = data.candidates.[0].content.parts.[0].text;
+                    if (!text) throw new Error(Không nhận được phản hồi từ AI);
+                    return text;
+                } catch (err) {
+                    if (i === delays.length) throw err;
+                    await new Promise(res = setTimeout(res, delays[i]));
+                }
+            }
+        }
+
+         ==========================================
+         RENDER GIAO DIỆN CHÍNH & BIỂU ĐỒ
+         ==========================================
+        window.renderApp = function() {
+            renderDashboard();
+            renderListView();
+            renderGanttView();
+            lucide.createIcons();
+        };
+
+        function renderDashboard() {
+            let totalSubtasks = 0;
+            let doneSubtasks = 0;
+            let countDoneTasks = 0;
+            let countInProgress = 0;
+            let countUrgent = 0;
+
+            const todayStr = formatDateOffset(0);
+
+            tasks.forEach(t = {
+                const prog = getTaskProgress(t);
+                const subs = t.subtasks  [];
+                totalSubtasks += subs.length;
+                doneSubtasks += subs.filter(s = s.done).length;
+
+                if (prog === 100 && subs.length  0) {
+                    countDoneTasks++;
+                } else {
+                    countInProgress++;
+                    if (t.priority === 'high'  t.endDate = todayStr) {
+                        countUrgent++;
+                    }
+                }
+            });
+
+            const overallPct = totalSubtasks === 0  0  Math.round((doneSubtasks  totalSubtasks)  100);
+
+            const donutCircle = document.getElementById('donut-progress-circle');
+            const donutText = document.getElementById('donut-percent-text');
+            const overallBadge = document.getElementById('overall-badge');
+            const statDone = document.getElementById('stat-done');
+            const statInProgress = document.getElementById('stat-inprogress');
+            const statUrgent = document.getElementById('stat-urgent');
+            const subtaskSummary = document.getElementById('subtask-total-summary');
+
+            if (donutCircle) donutCircle.setAttribute('stroke-dasharray', `${overallPct}, 100`);
+            if (donutText) donutText.innerText = `${overallPct}%`;
+            if (overallBadge) overallBadge.innerText = `${tasks.length} công việc`;
+            if (statDone) statDone.innerText = countDoneTasks;
+            if (statInProgress) statInProgress.innerText = countInProgress;
+            if (statUrgent) statUrgent.innerText = countUrgent;
+            if (subtaskSummary) subtaskSummary.innerText = `${doneSubtasks}${totalSubtasks} đề mục con hoàn thành`;
+
+            const barsContainer = document.getElementById('category-bars-container');
+            if (!barsContainer) return;
+            if (tasks.length === 0) {
+                barsContainer.innerHTML = `p class=text-sm text-slate-400 text-center py-6Chưa có công việc nào để hiển thị biểu đồ.p`;
+                return;
+            }
+
+            barsContainer.innerHTML = tasks.map(task = {
+                const style = CATEGORY_STYLES[task.category]  CATEGORY_STYLES.indigo;
+                const pct = getTaskProgress(task);
+                return `
+                    div class=space-y-1
+                        div class=flex items-center justify-between text-xs
+                            span class=font-medium text-slate-700 truncate pr-2 flex items-center gap-1.5
+                                span class=w-2.5 h-2.5 rounded-full ${style.dot} flex-shrink-0span
+                                ${escapeHtml(task.title)}
+                            span
+                            span class=font-bold ${style.text} flex-shrink-0${pct}%span
+                        div
+                        div class=w-full h-2.5 ${style.barLight} rounded-full overflow-hidden
+                            div class=h-full ${style.bar} rounded-full transition-all duration-500 style=width ${pct}%div
+                        div
+                    div
+                `;
+            }).join('');
+        }
+
+        function getFilteredTasks() {
+            const search = document.getElementById('search-input').value.trim().toLowerCase();
+            const status = document.getElementById('filter-status').value;
+            const cat = document.getElementById('filter-category').value;
+
+            return tasks.filter(t = {
+                const matchSearch = t.title.toLowerCase().includes(search);
+                const prog = getTaskProgress(t);
+                const isDone = prog === 100 && (t.subtasks  []).length  0;
+                const matchStatus = status === 'all'  (status === 'done' && isDone)  (status === 'active' && !isDone);
+                const matchCat = cat === 'all'  t.category === cat;
+                return matchSearch && matchStatus && matchCat;
+            });
+        }
+
+        function renderListView() {
+            const container = document.getElementById('view-list-container');
+            const filtered = getFilteredTasks();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    div class=col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-12 text-center
+                        i data-lucide=clipboard-list class=w-12 h-12 text-slate-300 mx-auto mb-3i
+                        p class=text-slate-600 font-mediumKhông tìm thấy công việc nàop
+                        p class=text-xs text-slate-400 mt-1Thử thay đổi bộ lọc hoặc bấm Thêm công việc để tạo mới.p
+                    div`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(task = {
+                const style = CATEGORY_STYLES[task.category]  CATEGORY_STYLES.indigo;
+                const pStyle = PRIORITY_STYLES[task.priority]  PRIORITY_STYLES.medium;
+                const pct = getTaskProgress(task);
+                const subs = task.subtasks  [];
+                const doneCount = subs.filter(s = s.done).length;
+
+                return `
+                    div class=bg-white rounded-2xl border ${style.border} shadow-sm hovershadow-md transition-all flex flex-col overflow-hidden
+                        div class=h-1.5 w-full ${style.bar}div
+                        div class=p-5 flex-1 flex flex-col
+                            div class=flex items-start justify-between gap-2 mb-3
+                                div class=flex flex-wrap items-center gap-1.5
+                                    span class=text-[11px] font-semibold px-2 py-0.5 rounded-full ${style.bg} ${style.text}${style.label}span
+                                    span class=text-[11px] font-semibold px-2 py-0.5 rounded-full ${pStyle.class}Ưu tiên ${pStyle.label}span
+                                div
+                                div class=flex items-center gap-1 flex-shrink-0
+                                    button onclick=openTaskModal('${task.id}') title=Chỉnh sửa class=p-1.5 rounded-lg text-slate-400 hovertext-indigo-600 hoverbg-indigo-50 transition-colors cursor-pointer
+                                        i data-lucide=pencil class=w-4 h-4i
+                                    button
+                                    button onclick=deleteTask('${task.id}') title=Xóa class=p-1.5 rounded-lg text-slate-400 hovertext-rose-600 hoverbg-rose-50 transition-colors cursor-pointer
+                                        i data-lucide=trash-2 class=w-4 h-4i
+                                    button
+                                div
+                            div
+
+                            h3 class=text-base font-bold text-slate-800 mb-1.5 ${pct === 100 && subs.length  0  'line-through text-slate-400'  ''}${escapeHtml(task.title)}h3
+
+                            div class=flex items-center gap-2 text-xs text-slate-500 mb-4
+                                span class=inline-flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg
+                                    i data-lucide=calendar class=w-3.5 h-3.5i
+                                    ${formatDisplayDate(task.startDate)} → strong class=text-slate-700${formatDisplayDate(task.endDate)}strong
+                                span
+                            div
+
+                            div class=mb-4
+                                div class=flex items-center justify-between text-xs mb-1
+                                    span class=text-slate-500 font-mediumTiến độ (${doneCount}${subs.length})span
+                                    span class=font-bold ${style.text}${pct}%span
+                                div
+                                div class=w-full h-2 ${style.barLight} rounded-full overflow-hidden
+                                    div class=h-full ${style.bar} rounded-full transition-all duration-500 style=width ${pct}%div
+                                div
+                            div
+
+                            ul class=space-y-2 mt-auto
+                                ${subs.map(sub = `
+                                    li class=flex items-start gap-2.5 p-2 rounded-xl hoverbg-slate-50 transition-colors cursor-pointer onclick=toggleSubtask('${task.id}', '${sub.id}')
+                                        input type=checkbox ${sub.done  'checked'  ''} class=mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer pointer-events-none
+                                        span class=text-sm leading-snug ${sub.done  'line-through text-slate-400'  'text-slate-700'}${escapeHtml(sub.title)}span
+                                    li
+                                `).join('')}
+                            ul
+                        div
+                    div
+                `;
+            }).join('');
+        }
+
+        function renderGanttView() {
+            const container = document.getElementById('gantt-chart');
+            const filtered = getFilteredTasks();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `p class=text-center text-slate-400 py-10 text-smKhông có công việc nào để hiển thị trên sơ đồ thời gian.p`;
+                return;
+            }
+
+            const days = [];
+            for (let i = -2; i = 7; i++) {
+                days.push(formatDateOffset(i));
+            }
+
+            const startDateMs = new Date(days[0]).getTime();
+            const totalDurationMs = days.length  86400000;
+
+            const headerHtml = `
+                div class=grid grid-cols-12 border-b border-slate-200 pb-2 mb-3 text-xs font-semibold text-slate-500
+                    div class=col-span-4 pr-3Tên công việcdiv
+                    div class=col-span-8 grid grid-cols-10 text-center
+                        ${days.map(d = {
+                            const isToday = d === formatDateOffset(0);
+                            return `div class=${isToday  'text-indigo-600 font-bold bg-indigo-50 rounded-md py-0.5'  ''}${formatDisplayDate(d)}div`;
+                        }).join('')}
+                    div
+                div
+            `;
+
+            const rowsHtml = filtered.map(task = {
+                const style = CATEGORY_STYLES[task.category]  CATEGORY_STYLES.indigo;
+                const pct = getTaskProgress(task);
+
+                const taskStartMs = new Date(task.startDate).getTime();
+                const taskEndMs = new Date(task.endDate).getTime() + 86400000;
+
+                let leftPct = ((taskStartMs - startDateMs)  totalDurationMs)  100;
+                let widthPct = ((taskEndMs - taskStartMs)  totalDurationMs)  100;
+
+                if (leftPct  0) { widthPct += leftPct; leftPct = 0; }
+                if (leftPct + widthPct  100) { widthPct = 100 - leftPct; }
+                if (widthPct  4) widthPct = 4;
+
+                return `
+                    div class=grid grid-cols-12 items-center py-2.5 border-b border-slate-100 hoverbg-slate-5080 transition-colors
+                        div class=col-span-4 pr-3
+                            div class=text-sm font-semibold text-slate-800 truncate${escapeHtml(task.title)}div
+                            div class=text-[11px] text-slate-400${formatDisplayDate(task.startDate)} - ${formatDisplayDate(task.endDate)}div
+                        div
+                        div class=col-span-8 relative h-8 flex items-center
+                            div class=absolute inset-0 grid grid-cols-10 pointer-events-none
+                                ${days.map(d = `div class=border-l border-slate-100 h-full ${d === formatDateOffset(0)  'bg-indigo-5040'  ''}div`).join('')}
+                            div
+                            div class=relative h-6 ${style.barLight} rounded-lg overflow-hidden shadow-sm border ${style.border} style=left ${leftPct}%; width ${widthPct}%;
+                                div class=h-full ${style.bar} transition-all duration-500 style=width ${pct}%div
+                                span class=absolute inset-0 flex items-center justify-center text-[10px] font-bold text-slate-800 mix-blend-multiply px-1 truncate${pct}%span
+                            div
+                        div
+                    div
+                `;
+            }).join('');
+
+            container.innerHTML = headerHtml + rowsHtml;
+        }
+
+        window.switchView = function(view) {
+            currentView = view;
+            const listEl = document.getElementById('view-list-container');
+            const ganttEl = document.getElementById('view-gantt-container');
+            const tabList = document.getElementById('tab-list');
+            const tabGantt = document.getElementById('tab-gantt');
+
+            if (view === 'list') {
+                listEl.classList.remove('hidden');
+                ganttEl.classList.add('hidden');
+                tabList.className = 'px-4 py-1.5 rounded-lg text-sm font-medium bg-white text-indigo-700 shadow-sm flex items-center gap-2 transition-all cursor-pointer';
+                tabGantt.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hovertext-slate-900 flex items-center gap-2 transition-all cursor-pointer';
+            } else {
+                listEl.classList.add('hidden');
+                ganttEl.classList.remove('hidden');
+                tabGantt.className = 'px-4 py-1.5 rounded-lg text-sm font-medium bg-white text-indigo-700 shadow-sm flex items-center gap-2 transition-all cursor-pointer';
+                tabList.className = 'px-4 py-1.5 rounded-lg text-sm font-medium text-slate-600 hovertext-slate-900 flex items-center gap-2 transition-all cursor-pointer';
+            }
+        };
+
+         ==========================================
+         THAO TÁC CÔNG VIỆC & SUBTASK (ĐỒNG BỘ CLOUD)
+         ==========================================
+        window.toggleSubtask = async function(taskId, subtaskId) {
+            const task = tasks.find(t = t.id === taskId);
+            if (!task) return;
+            const updatedSubtasks = task.subtasks.map(s =
+                s.id === subtaskId  { ...s, done !s.done }  s
+            );
+            await saveTaskToCloud({ ...task, subtasks updatedSubtasks });
+        };
+
+        window.deleteTask = async function(taskId) {
+            await deleteTaskFromCloud(taskId);
+            showToast('Đã xóa công việc trên đám mây', 'info');
+        };
+
+        window.openTaskModal = function(taskId = null) {
+            const modal = document.getElementById('task-modal');
+            document.getElementById('ai-suggestions-box').classList.add('hidden');
+            currentAiSuggestions = [];
+
+            if (taskId) {
+                const task = tasks.find(t = t.id === taskId);
+                document.getElementById('modal-title').innerHTML = `i data-lucide=pencil class=w-5 h-5 text-indigo-600i Chỉnh sửa công việc`;
+                document.getElementById('task-id').value = task.id;
+                document.getElementById('task-title').value = task.title;
+                document.getElementById('task-start').value = task.startDate;
+                document.getElementById('task-end').value = task.endDate;
+                document.getElementById('task-priority').value = task.priority;
+                document.getElementById('task-category').value = task.category;
+                modalSubtasks = JSON.parse(JSON.stringify(task.subtasks  []));
+            } else {
+                document.getElementById('modal-title').innerHTML = `i data-lucide=plus-circle class=w-5 h-5 text-indigo-600i Thêm công việc mới`;
+                document.getElementById('task-id').value = '';
+                document.getElementById('task-title').value = '';
+                document.getElementById('task-start').value = formatDateOffset(0);
+                document.getElementById('task-end').value = formatDateOffset(3);
+                document.getElementById('task-priority').value = 'medium';
+                document.getElementById('task-category').value = 'indigo';
+                modalSubtasks = [];
+            }
+
+            renderModalSubtasks();
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeTaskModal = function() {
+            document.getElementById('task-modal').classList.add('hidden');
+        };
+
+        window.addSubtaskFromInput = function() {
+            const input = document.getElementById('new-subtask-input');
+            const val = input.value.trim();
+            if (!val) return;
+            modalSubtasks.push({ id 'sub-' + Date.now() + Math.random().toString(36).slice(2, 6), title val, done false });
+            input.value = '';
+            renderModalSubtasks();
+        };
+
+        window.removeModalSubtask = function(index) {
+            modalSubtasks.splice(index, 1);
+            renderModalSubtasks();
+        };
+
+        function renderModalSubtasks() {
+            const ul = document.getElementById('modal-subtasks-list');
+            if (modalSubtasks.length === 0) {
+                ul.innerHTML = `li class=text-xs text-slate-400 italic py-2Chưa có đề mục con nào. Bạn có thể tự thêm hoặc bấm AI Gợi ý đề mục.li`;
+                return;
+            }
+            ul.innerHTML = modalSubtasks.map((s, idx) = `
+                li class=flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm
+                    span class=truncate text-slate-700${escapeHtml(s.title)}span
+                    button type=button onclick=removeModalSubtask(${idx}) class=text-slate-400 hovertext-rose-500 cursor-pointer
+                        i data-lucide=x class=w-4 h-4i
+                    button
+                li
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.saveTask = async function() {
+            if (!currentUser) {
+                showToast('Vui lòng đăng nhập để lưu công việc!', 'error');
+                return;
+            }
+            const id = document.getElementById('task-id').value;
+            const title = document.getElementById('task-title').value.trim();
+            const startDate = document.getElementById('task-start').value;
+            const endDate = document.getElementById('task-end').value;
+            const priority = document.getElementById('task-priority').value;
+            const category = document.getElementById('task-category').value;
+
+            if (!title) {
+                showToast('Vui lòng nhập tên công việc!', 'error');
+                return;
+            }
+            if (!startDate  !endDate) {
+                showToast('Vui lòng chọn ngày bắt đầu và hạn chót!', 'error');
+                return;
+            }
+
+            const existing = tasks.find(t = t.id === id);
+            const taskObj = {
+                id id  'task-' + Date.now(),
+                title,
+                startDate,
+                endDate,
+                priority,
+                category,
+                createdAt existing.createdAt  Date.now(),
+                subtasks modalSubtasks.length  0  modalSubtasks  [{ id 'sub-' + Date.now(), title 'Hoàn thành công việc chính', done false }]
+            };
+
+            await saveTaskToCloud(taskObj);
+            showToast(id  'Đã cập nhật trên đám mây!'  'Đã thêm công việc mới lên đám mây!');
+            closeTaskModal();
+        };
+
+         ==========================================
+         TÍNH NĂNG AI 1 GỢI Ý SUBTASKS
+         ==========================================
+        window.suggestSubtasksWithAI = async function() {
+            const title = document.getElementById('task-title').value.trim();
+            if (!title) {
+                showToast('Hãy nhập tên công việc trước khi nhờ AI gợi ý!', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('btn-ai-suggest');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `span class=spinnerspanspanĐang suy nghĩ...span`;
+
+            const prompt = `Bạn là trợ lý quản lý công việc chuyên nghiệp. Người dùng cần thực hiện công việc ${title}.
+Hãy đề xuất đúng 5 đề mụccông việc con (subtasks) ngắn gọn, cụ thể, dễ hành động bằng tiếng Việt.
+Chỉ trả về mảng JSON chứa các chuỗi văn bản. Ví dụ [Bước 1..., Bước 2...]`;
+
+            try {
+                const rawText = await callGeminiAPI(prompt, true);
+                const suggestions = JSON.parse(rawText);
+                if (Array.isArray(suggestions) && suggestions.length  0) {
+                    currentAiSuggestions = suggestions;
+                    renderAiSuggestions();
+                    document.getElementById('ai-suggestions-box').classList.remove('hidden');
+                }
+            } catch (err) {
+                showToast('Không thể kết nối AI lúc này, thử lại sau nhé!', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+                lucide.createIcons();
+            }
+        };
+
+        function renderAiSuggestions() {
+            const list = document.getElementById('ai-suggestions-list');
+            list.innerHTML = currentAiSuggestions.map((text, i) = `
+                button type=button onclick=addSingleAiSuggestion(${i}) class=inline-flex items-center gap-1 text-xs bg-white hoverbg-violet-600 hovertext-white text-violet-800 border border-violet-200 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer
+                    i data-lucide=plus class=w-3 h-3i
+                    ${escapeHtml(text)}
+                button
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.addSingleAiSuggestion = function(index) {
+            const text = currentAiSuggestions[index];
+            if (!text) return;
+            modalSubtasks.push({ id 'sub-' + Date.now() + Math.random().toString(36).slice(2, 6), title text, done false });
+            currentAiSuggestions.splice(index, 1);
+            renderModalSubtasks();
+            renderAiSuggestions();
+            if (currentAiSuggestions.length === 0) {
+                document.getElementById('ai-suggestions-box').classList.add('hidden');
+            }
+        };
+
+        window.addAllAiSuggestions = function() {
+            currentAiSuggestions.forEach(text = {
+                modalSubtasks.push({ id 'sub-' + Date.now() + Math.random().toString(36).slice(2, 6), title text, done false });
+            });
+            currentAiSuggestions = [];
+            document.getElementById('ai-suggestions-box').classList.add('hidden');
+            renderModalSubtasks();
+        };
+
+         ==========================================
+         TÍNH NĂNG AI 2 GỢI Ý LỊCH TRÌNH (LƯU CLOUD)
+         ==========================================
+        function renderSchedulePlan(plan) {
+            const resultBox = document.getElementById('ai-schedule-result');
+            if (!Array.isArray(plan)  plan.length === 0) return;
+
+            resultBox.innerHTML = plan.map((day, idx) = `
+                div class=rounded-xl border ${idx === 0  'border-violet-300 bg-violet-5050'  'border-slate-200 bg-white'} p-4 space-y-2 fade-in
+                    div class=flex items-center justify-between gap-2
+                        h4 class=font-bold text-sm ${idx === 0  'text-violet-800'  'text-slate-800'} flex items-center gap-2
+                            i data-lucide=calendar-check class=w-4 h-4 ${idx === 0  'text-violet-600'  'text-slate-400'}i
+                            ${escapeHtml(day.ngay)}
+                        h4
+                        span class=text-xs font-medium px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600${escapeHtml(day.focus  '')}span
+                    div
+                    ul class=space-y-1.5 pl-1
+                        ${(day.viecCanLam  []).map(v = `
+                            li class=text-sm text-slate-700 flex items-start gap-2
+                                span class=w-1.5 h-1.5 rounded-full ${idx === 0  'bg-violet-500'  'bg-indigo-400'} mt-2 flex-shrink-0span
+                                span${escapeHtml(v)}span
+                            li
+                        `).join('')}
+                    ul
+                div
+            `).join('');
+            lucide.createIcons();
+        }
+
+        window.openAiScheduleModal = function() {
+            const modal = document.getElementById('ai-schedule-modal');
+            document.getElementById('today-date-label').innerText = formatDisplayDate(formatDateOffset(0));
+            const pending = tasks.filter(t = getTaskProgress(t)  100);
+            document.getElementById('pending-tasks-count').innerText = pending.length;
+
+            if (savedAiSchedule) {
+                renderSchedulePlan(savedAiSchedule);
+            }
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closeAiScheduleModal = function() {
+            document.getElementById('ai-schedule-modal').classList.add('hidden');
+        };
+
+        window.generateDailyScheduleWithAI = async function() {
+            const pendingTasks = tasks.filter(t = getTaskProgress(t)  100).map(t = ({
+                ten t.title,
+                deadline t.endDate,
+                uuTien t.priority,
+                deMucChuaXong (t.subtasks  []).filter(s = !s.done).map(s = s.title)
+            }));
+
+            if (pendingTasks.length === 0) {
+                showToast('Tất cả công việc đều đã hoàn thành 100%!', 'info');
+                return;
+            }
+
+            const resultBox = document.getElementById('ai-schedule-result');
+            const btn = document.getElementById('btn-generate-schedule');
+            btn.disabled = true;
+            resultBox.innerHTML = `
+                div class=flex flex-col items-center justify-center py-12 gap-3 text-violet-700
+                    span class=spinner-dark w-8 h-8span
+                    p class=text-sm font-mediumGemini AI đang phân tích deadline & sắp xếp lịch trình từng ngày...p
+                div`;
+
+            const prompt = `Hôm nay là ngày ${formatDateOffset(0)}. Đây là danh sách các công việc chưa hoàn thành
+${JSON.stringify(pendingTasks, null, 2)}
+
+Hãy phân tích mức độ ưu tiên, deadline và số lượng đề mục chưa xong để lập kế hoạch hành động chi tiết cho HÔM NAY và 2-3 ngày tiếp theo.
+Trả về JSON theo đúng cấu trúc
+[
+  {
+    ngay Hôm nay (DDMM),
+    focus Trọng tâm trong ngày,
+    viecCanLam [Đề mục cụ thể 1 (từ công việc X), Đề mục cụ thể 2...]
+  }
+]`;
+
+            try {
+                const rawText = await callGeminiAPI(prompt, true);
+                const plan = JSON.parse(rawText);
+                if (Array.isArray(plan)) {
+                    savedAiSchedule = plan;
+                    renderSchedulePlan(plan);
+                    if (currentUser) {
+                        await setDoc(getUserScheduleDocRef(currentUser.uid), {
+                            plan,
+                            updatedAt Date.now()
+                        });
+                    }
+                    showToast('Đã lưu lịch trình AI lên đám mây!');
+                }
+            } catch (e) {
+                resultBox.innerHTML = `p class=text-center text-rose-500 text-sm py-8Đã có lỗi xảy ra khi tạo lịch trình. Vui lòng thử lại.p`;
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+         Chống XSS cơ bản
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(&g, &amp;).replace(g, &lt;).replace(g, &gt;).replace(g, &quot;);
+        }
+
+         Khởi tạo icons ban đầu
+        lucide.createIcons();
+    script
+body
+html
